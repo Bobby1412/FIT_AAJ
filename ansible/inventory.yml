@@ -1,0 +1,20 @@
+# Ansible Inventory for FIT AAJ Deployment
+all:
+  children:
+    kubernetes:
+      hosts:
+        k8s-cluster:
+          ansible_host: localhost
+          ansible_connection: local
+          # For remote cluster, use:
+          # ansible_host: your-k8s-master-ip
+          # ansible_connection: ssh
+          # ansible_user: your-user
+          kubeconfig_path: ~/.kube/config
+    docker:
+      hosts:
+        docker-host:
+          ansible_host: localhost
+          ansible_connection: local
+          docker_hub_username: bobby810
+

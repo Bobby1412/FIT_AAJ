@@ -1,0 +1,81 @@
+---
+# Simplified Kubernetes Deployment using kubectl
+- name: Deploy FIT AAJ to Kubernetes (Simple)
+  hosts: kubernetes
+  gather_facts: yes
+
+  tasks:
+    - name: Check kubectl availability
+      command: kubectl version --client
+      register: kubectl_check
+      changed_when: false
+
+    - name: Apply namespace
+      command: kubectl apply -f {{ k8s_path }}/01-namespace.yaml
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Apply secrets
+      command: kubectl apply -f {{ k8s_path }}/02-secrets.yaml
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Apply MySQL PVC
+      command: kubectl apply -f {{ k8s_path }}/03-mysql-pvc.yaml
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Apply MySQL Service
+      command: kubectl apply -f {{ k8s_path }}/04-mysql-service.yaml
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Apply MySQL StatefulSet
+      command: kubectl apply -f {{ k8s_path }}/05-mysql-statefulset.yaml
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Wait for MySQL to be ready
+      command: kubectl wait --for=condition=ready pod -l app=mysql -n {{ k8s_namespace }} --timeout=300s
+      ignore_errors: yes
+
+    - name: Apply Backend ConfigMap
+      command: kubectl apply -f {{ k8s_path }}/06-backend-configmap.yaml
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Apply Backend Service
+      command: kubectl apply -f {{ k8s_path }}/07-backend-service.yaml
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Apply Backend Deployment
+      command: kubectl apply -f {{ k8s_path }}/08-backend-deployment.yaml
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Apply Frontend Service
+      command: kubectl apply -f {{ k8s_path }}/09-frontend-service.yaml
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Apply Frontend Deployment
+      command: kubectl apply -f {{ k8s_path }}/10-frontend-deployment.yaml
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Apply Ingress
+      command: kubectl apply -f {{ k8s_path }}/11-ingress.yaml
+      args:
+        chdir: "{{ project_root }}"
+      ignore_errors: yes
+
+    - name: Get deployment status
+      command: kubectl get all -n {{ k8s_namespace }}
+      register: deployment_status
+      changed_when: false
+
+    - name: Display deployment status
+      debug:
+        msg: "{{ deployment_status.stdout_lines }}"
+

@@ -1,0 +1,176 @@
+---
+# Ansible Playbook: Deploy FIT AAJ to Kubernetes
+- name: Deploy FIT AAJ Application to Kubernetes
+  hosts: kubernetes
+  gather_facts: yes
+  vars:
+    wait_for_pods: true
+    wait_timeout: 300
+
+  tasks:
+    - name: Check if kubectl is available
+      command: kubectl version --client
+      register: kubectl_version
+      changed_when: false
+      failed_when: false
+
+    - name: Display kubectl version
+      debug:
+        msg: "{{ kubectl_version.stdout }}"
+
+    - name: Check if namespace exists
+      kubernetes.core.k8s_info:
+        kind: Namespace
+        name: "{{ k8s_namespace }}"
+      register: namespace_check
+      ignore_errors: yes
+
+    - name: Create namespace
+      kubernetes.core.k8s:
+        name: "{{ k8s_namespace }}"
+        api_version: v1
+        kind: Namespace
+        state: present
+      when: namespace_check.resources | length == 0
+
+    - name: Create MySQL secret
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: mysql-secret
+            namespace: "{{ k8s_namespace }}"
+          type: Opaque
+          stringData:
+            mysql-root-password: "{{ mysql_root_password }}"
+            mysql-database: "{{ mysql_database }}"
+            mysql-user: "{{ mysql_user }}"
+            mysql-password: "{{ mysql_password }}"
+
+    - name: Create backend secret
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: backend-secret
+            namespace: "{{ k8s_namespace }}"
+          type: Opaque
+          stringData:
+            db-username: "{{ mysql_user }}"
+            db-password: "{{ mysql_password }}"
+
+    - name: Create MySQL PVC
+      kubernetes.core.k8s:
+        state: present
+        src: "{{ k8s_path }}/03-mysql-pvc.yaml"
+        namespace: "{{ k8s_namespace }}"
+
+    - name: Create MySQL Service
+      kubernetes.core.k8s:
+        state: present
+        src: "{{ k8s_path }}/04-mysql-service.yaml"
+        namespace: "{{ k8s_namespace }}"
+
+    - name: Create MySQL StatefulSet
+      kubernetes.core.k8s:
+        state: present
+        src: "{{ k8s_path }}/05-mysql-statefulset.yaml"
+        namespace: "{{ k8s_namespace }}"
+
+    - name: Wait for MySQL pod to be ready
+      kubernetes.core.k8s_info:
+        kind: Pod
+        namespace: "{{ k8s_namespace }}"
+        label_selectors:
+          - app=mysql
+      register: mysql_pods
+      until: mysql_pods.resources | selectattr('status.phase', 'equalto', 'Running') | list | length > 0
+      retries: 30
+      delay: 10
+      when: wait_for_pods
+
+    - name: Create Backend ConfigMap
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: backend-config
+            namespace: "{{ k8s_namespace }}"
+          data:
+            SPRING_PROFILES_ACTIVE: "docker"
+            DB_URL: "jdbc:mysql://mysql:3306/{{ mysql_database }}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+            PORT: "{{ backend_port | string }}"
+            CORS_ORIGIN: "{{ cors_origin }}"
+
+    - name: Create Backend Service
+      kubernetes.core.k8s:
+        state: present
+        src: "{{ k8s_path }}/07-backend-service.yaml"
+        namespace: "{{ k8s_namespace }}"
+
+    - name: Create Backend Deployment
+      kubernetes.core.k8s:
+        state: present
+        src: "{{ k8s_path }}/08-backend-deployment.yaml"
+        namespace: "{{ k8s_namespace }}"
+        kubeconfig: "{{ kubeconfig_path | default(omit) }}"
+
+    - name: Create Frontend Service
+      kubernetes.core.k8s:
+        state: present
+        src: "{{ k8s_path }}/09-frontend-service.yaml"
+        namespace: "{{ k8s_namespace }}"
+
+    - name: Create Frontend Deployment
+      kubernetes.core.k8s:
+        state: present
+        src: "{{ k8s_path }}/10-frontend-deployment.yaml"
+        namespace: "{{ k8s_namespace }}"
+        kubeconfig: "{{ kubeconfig_path | default(omit) }}"
+
+    - name: Create Ingress
+      kubernetes.core.k8s:
+        state: present
+        src: "{{ k8s_path }}/11-ingress.yaml"
+        namespace: "{{ k8s_namespace }}"
+        kubeconfig: "{{ kubeconfig_path | default(omit) }}"
+
+    - name: Wait for backend pods to be ready
+      kubernetes.core.k8s_info:
+        kind: Pod
+        namespace: "{{ k8s_namespace }}"
+        label_selectors:
+          - app=backend
+      register: backend_pods
+      until: backend_pods.resources | selectattr('status.phase', 'equalto', 'Running') | list | length == backend_replicas
+      retries: 30
+      delay: 10
+      when: wait_for_pods
+
+    - name: Wait for frontend pods to be ready
+      kubernetes.core.k8s_info:
+        kind: Pod
+        namespace: "{{ k8s_namespace }}"
+        label_selectors:
+          - app=frontend
+      register: frontend_pods
+      until: frontend_pods.resources | selectattr('status.phase', 'equalto', 'Running') | list | length == frontend_replicas
+      retries: 30
+      delay: 10
+      when: wait_for_pods
+
+    - name: Display deployment status
+      command: kubectl get all -n {{ k8s_namespace }}
+      register: k8s_status
+      changed_when: false
+
+    - name: Show deployment status
+      debug:
+        msg: "{{ k8s_status.stdout_lines }}"
+

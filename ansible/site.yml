@@ -1,0 +1,23 @@
+---
+# Main Ansible Playbook - Complete Deployment Pipeline
+- name: Complete FIT AAJ Deployment
+  hosts: all
+  gather_facts: yes
+  vars:
+    build_images: true
+    push_images: true
+    deploy_k8s: true
+
+  tasks:
+    - name: Include build images playbook
+      include_playbook: playbooks/build-images.yml
+      when: build_images
+
+    - name: Include push images playbook
+      include_playbook: playbooks/push-images.yml
+      when: push_images
+
+    - name: Include deploy k8s playbook
+      include_playbook: playbooks/deploy-k8s.yml
+      when: deploy_k8s
+

@@ -1,0 +1,60 @@
+---
+# Ansible Playbook: Push Docker Images to Docker Hub
+- name: Push FIT AAJ Images to Docker Hub
+  hosts: docker
+  gather_facts: yes
+
+  tasks:
+    - name: Check Docker Hub login
+      command: docker info
+      register: docker_info
+      changed_when: false
+      failed_when: false
+
+    - name: Check if logged into Docker Hub
+      debug:
+        msg: "Please login to Docker Hub first: docker login"
+      when: "'Username' not in docker_info.stdout"
+
+    - name: Tag backend image for Docker Hub
+      command: >
+        docker tag {{ backend_image_name }}:{{ image_tag }}
+        {{ docker_hub_username }}/fit-aaj-backend:{{ image_tag }}
+      when: "'Username' in docker_info.stdout"
+      tags:
+        - push
+        - backend
+
+    - name: Tag frontend image for Docker Hub
+      command: >
+        docker tag {{ frontend_image_name }}:{{ image_tag }}
+        {{ docker_hub_username }}/fit-aaj-frontend:{{ image_tag }}
+      when: "'Username' in docker_info.stdout"
+      tags:
+        - push
+        - frontend
+
+    - name: Push backend image to Docker Hub
+      command: >
+        docker push {{ docker_hub_username }}/fit-aaj-backend:{{ image_tag }}
+      when: "'Username' in docker_info.stdout"
+      tags:
+        - push
+        - backend
+
+    - name: Push frontend image to Docker Hub
+      command: >
+        docker push {{ docker_hub_username }}/fit-aaj-frontend:{{ image_tag }}
+      when: "'Username' in docker_info.stdout"
+      tags:
+        - push
+        - frontend
+
+    - name: Display pushed images
+      debug:
+        msg:
+          - "Backend: https://hub.docker.com/r/{{ docker_hub_username }}/fit-aaj-backend"
+          - "Frontend: https://hub.docker.com/r/{{ docker_hub_username }}/fit-aaj-frontend"
+      tags:
+        - push
+

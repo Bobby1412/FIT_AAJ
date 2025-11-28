@@ -1,0 +1,8 @@
+# Ansible
+*.retry
+.vault_pass
+*.log
+fact_cache/
+*.pyc
+__pycache__/
+

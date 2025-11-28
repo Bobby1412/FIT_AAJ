@@ -1,0 +1,65 @@
+---
+# Ansible Playbook: Update Kubernetes Deployment Images
+- name: Update Kubernetes Deployment Images
+  hosts: kubernetes
+  gather_facts: yes
+
+  tasks:
+    - name: Update backend deployment image
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: backend
+            namespace: "{{ k8s_namespace }}"
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: backend
+                    image: "{{ docker_hub_username }}/fit-aaj-backend:{{ image_tag }}"
+                    imagePullPolicy: Always
+
+    - name: Update frontend deployment image
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: frontend
+            namespace: "{{ k8s_namespace }}"
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: frontend
+                    image: "{{ docker_hub_username }}/fit-aaj-frontend:{{ image_tag }}"
+                    imagePullPolicy: Always
+
+    - name: Restart backend deployment
+      command: kubectl rollout restart deployment/backend -n {{ k8s_namespace }}
+      changed_when: true
+
+    - name: Restart frontend deployment
+      command: kubectl rollout restart deployment/frontend -n {{ k8s_namespace }}
+      changed_when: true
+
+    - name: Wait for backend rollout
+      command: kubectl rollout status deployment/backend -n {{ k8s_namespace }}
+      register: backend_rollout
+      changed_when: false
+
+    - name: Wait for frontend rollout
+      command: kubectl rollout status deployment/frontend -n {{ k8s_namespace }}
+      register: frontend_rollout
+      changed_when: false
+
+    - name: Display rollout status
+      debug:
+        msg:
+          - "Backend: {{ backend_rollout.stdout }}"
+          - "Frontend: {{ frontend_rollout.stdout }}"
+

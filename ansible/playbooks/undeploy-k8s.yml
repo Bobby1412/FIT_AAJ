@@ -1,0 +1,92 @@
+---
+# Ansible Playbook: Undeploy FIT AAJ from Kubernetes
+- name: Remove FIT AAJ Application from Kubernetes
+  hosts: kubernetes
+  gather_facts: yes
+
+  tasks:
+    - name: Delete Ingress
+      kubernetes.core.k8s:
+        state: absent
+        src: "{{ k8s_path }}/11-ingress.yaml"
+        namespace: "{{ k8s_namespace }}"
+        kubeconfig: "{{ kubeconfig_path | default(omit) }}"
+
+    - name: Delete Frontend Deployment
+      kubernetes.core.k8s:
+        state: absent
+        src: "{{ k8s_path }}/10-frontend-deployment.yaml"
+        namespace: "{{ k8s_namespace }}"
+
+    - name: Delete Frontend Service
+      kubernetes.core.k8s:
+        state: absent
+        src: "{{ k8s_path }}/09-frontend-service.yaml"
+        namespace: "{{ k8s_namespace }}"
+
+    - name: Delete Backend Deployment
+      kubernetes.core.k8s:
+        state: absent
+        src: "{{ k8s_path }}/08-backend-deployment.yaml"
+        namespace: "{{ k8s_namespace }}"
+
+    - name: Delete Backend Service
+      kubernetes.core.k8s:
+        state: absent
+        src: "{{ k8s_path }}/07-backend-service.yaml"
+        namespace: "{{ k8s_namespace }}"
+
+    - name: Delete Backend ConfigMap
+      kubernetes.core.k8s:
+        state: absent
+        definition:
+          apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: backend-config
+            namespace: "{{ k8s_namespace }}"
+
+    - name: Delete MySQL StatefulSet
+      kubernetes.core.k8s:
+        state: absent
+        src: "{{ k8s_path }}/05-mysql-statefulset.yaml"
+        namespace: "{{ k8s_namespace }}"
+
+    - name: Delete MySQL Service
+      kubernetes.core.k8s:
+        state: absent
+        src: "{{ k8s_path }}/04-mysql-service.yaml"
+        namespace: "{{ k8s_namespace }}"
+
+    - name: Delete MySQL PVC
+      kubernetes.core.k8s:
+        state: absent
+        src: "{{ k8s_path }}/03-mysql-pvc.yaml"
+        namespace: "{{ k8s_namespace }}"
+
+    - name: Delete Secrets
+      kubernetes.core.k8s:
+        state: absent
+        definition:
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: "{{ item }}"
+            namespace: "{{ k8s_namespace }}"
+      loop:
+        - mysql-secret
+        - backend-secret
+
+    - name: Delete namespace (optional - uncomment to delete everything)
+      kubernetes.core.k8s:
+        state: absent
+        name: "{{ k8s_namespace }}"
+        api_version: v1
+        kind: Namespace
+      # Uncomment the line below to actually delete the namespace
+      # when: false
+
+    - name: Display cleanup status
+      debug:
+        msg: "Cleanup completed. Namespace '{{ k8s_namespace }}' resources removed."
+

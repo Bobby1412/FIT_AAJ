@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: fit-aaj
+
+resources:
+  - 01-namespace.yaml
+  - 02-secrets.yaml
+  - 03-mysql-pvc.yaml
+  - 04-mysql-service.yaml
+  - 05-mysql-statefulset.yaml
+  - 06-backend-configmap.yaml
+  - 07-backend-service.yaml
+  - 08-backend-deployment.yaml
+  - 09-frontend-service.yaml
+  - 10-frontend-deployment.yaml
+  - 11-ingress.yaml
+

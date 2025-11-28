@@ -1,0 +1,71 @@
+---
+# Ansible Playbook: Build Docker Images
+- name: Build FIT AAJ Docker Images
+  hosts: docker
+  gather_facts: yes
+  vars:
+    build_images: true
+    push_images: false
+
+  tasks:
+    - name: Check if Docker is installed
+      command: docker --version
+      register: docker_version
+      changed_when: false
+      failed_when: false
+
+    - name: Display Docker version
+      debug:
+        msg: "Docker version: {{ docker_version.stdout }}"
+
+    - name: Check if backend Dockerfile exists
+      stat:
+        path: "{{ backend_path }}/Dockerfile"
+      register: backend_dockerfile
+
+    - name: Check if frontend Dockerfile exists
+      stat:
+        path: "{{ frontend_path }}/Dockerfile"
+      register: frontend_dockerfile
+
+    - name: Build backend Docker image
+      community.docker.docker_image:
+        name: "{{ backend_image_name }}"
+        tag: "{{ image_tag }}"
+        source: build
+        build:
+          path: "{{ backend_path }}"
+          dockerfile: Dockerfile
+        state: present
+      when: build_images and backend_dockerfile.stat.exists
+      tags:
+        - build
+        - backend
+
+    - name: Build frontend Docker image
+      community.docker.docker_image:
+        name: "{{ frontend_image_name }}"
+        tag: "{{ image_tag }}"
+        source: build
+        build:
+          path: "{{ frontend_path }}"
+          dockerfile: Dockerfile
+        state: present
+      when: build_images and frontend_dockerfile.stat.exists
+      tags:
+        - build
+        - frontend
+
+    - name: Display built images
+      command: docker images {{ docker_hub_username }}/fit-aaj-*
+      register: built_images
+      changed_when: false
+      tags:
+        - build
+
+    - name: Show built images
+      debug:
+        msg: "{{ built_images.stdout_lines }}"
+      tags:
+        - build
+

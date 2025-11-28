@@ -1,0 +1,34 @@
+# Global variables for FIT AAJ deployment
+---
+# Docker Hub Configuration
+docker_hub_username: "bobby810"
+docker_hub_registry: "docker.io"
+backend_image_name: "{{ docker_hub_username }}/fit-aaj-backend"
+frontend_image_name: "{{ docker_hub_username }}/fit-aaj-frontend"
+image_tag: "latest"
+
+# Kubernetes Configuration
+k8s_namespace: "fit-aaj"
+k8s_manifests_path: "../k8s"
+
+# Application Configuration
+app_name: "fit-aaj"
+backend_replicas: 2
+frontend_replicas: 2
+
+# Database Configuration
+mysql_root_password: "Marvel@3000"
+mysql_database: "fitaaj"
+mysql_user: "fitaaj_user"
+mysql_password: "fitaaj_password"
+
+# Backend Configuration
+backend_port: 8080
+cors_origin: "http://localhost"
+
+# Paths
+project_root: "{{ playbook_dir }}/.."
+backend_path: "{{ project_root }}/fit-aaj-backend"
+frontend_path: "{{ project_root }}/fit-aaj-frontend"
+k8s_path: "{{ project_root }}/k8s"
+
