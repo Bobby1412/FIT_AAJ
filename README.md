@@ -47,6 +47,6 @@ Follow the instructions in [LOCAL_SETUP.md](LOCAL_SETUP.md) to set up the projec
 
 ## 👨‍💻 Author
 
-**Amkshit Goud Suragani**
+**Amkshit**
 
 [GitHub Profile](https://github.com/Bobby1412)
