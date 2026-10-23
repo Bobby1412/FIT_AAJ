@@ -1,65 +1,44 @@
 #!/bin/bash
 
-# Deploy script for FIT AAJ Kubernetes deployment
+# Deploy FIT AAJ to Kubernetes
 set -e
 
-echo "🚀 Starting FIT AAJ Kubernetes Deployment..."
+echo "Starting FIT AAJ Kubernetes deployment..."
 
-# Check if kubectl is available
-if ! command -v kubectl &> /dev/null; then
-    echo "❌ kubectl is not installed. Please install kubectl first."
-    exit 1
+if [ -z "$MONGODB_ROOT_PASSWORD" ] || [ -z "$JWT_SECRET" ] || [ "${#JWT_SECRET}" -lt 32 ]; then
+  echo "Set MONGODB_ROOT_PASSWORD and a random JWT_SECRET (32+ characters) before deploying."
+  exit 1
 fi
 
-# Deploy in order
-echo "📦 Creating namespace..."
+if ! command -v kubectl >/dev/null 2>&1; then
+  echo "kubectl is not installed. Install kubectl before deploying."
+  exit 1
+fi
+
 kubectl apply -f 01-namespace.yaml
 
-echo "🔐 Creating secrets..."
-kubectl apply -f 02-secrets.yaml
+kubectl create secret generic mongodb-secret \
+  --namespace fit-aaj \
+  --from-literal=mongodb-root-username=fitaaj_admin \
+  --from-literal=mongodb-root-password="$MONGODB_ROOT_PASSWORD" \
+  --from-literal=mongodb-database=fitaaj \
+  --dry-run=client -o yaml | kubectl apply -f -
 
-echo "💾 Creating MySQL PersistentVolumeClaim..."
-kubectl apply -f 03-mysql-pvc.yaml
+kubectl create secret generic backend-secret \
+  --namespace fit-aaj \
+  --from-literal=jwt-secret="$JWT_SECRET" \
+  --dry-run=client -o yaml | kubectl apply -f -
 
-echo "🔌 Creating MySQL Service..."
-kubectl apply -f 04-mysql-service.yaml
-
-echo "🗄️  Deploying MySQL StatefulSet..."
-kubectl apply -f 05-mysql-statefulset.yaml
-
-echo "⏳ Waiting for MySQL to be ready..."
-kubectl wait --for=condition=ready pod -l app=mysql -n fit-aaj --timeout=300s || echo "⚠️  MySQL may still be starting..."
-
-echo "⚙️  Creating Backend ConfigMap..."
+kubectl apply -f 03-mongodb-pvc.yaml
+kubectl apply -f 04-mongodb-service.yaml
+kubectl apply -f 05-mongodb-statefulset.yaml
+kubectl wait --for=condition=ready pod -l app=mongodb -n fit-aaj --timeout=300s
 kubectl apply -f 06-backend-configmap.yaml
-
-echo "🔌 Creating Backend Service..."
 kubectl apply -f 07-backend-service.yaml
-
-echo "🚀 Deploying Backend..."
 kubectl apply -f 08-backend-deployment.yaml
-
-echo "🔌 Creating Frontend Service..."
 kubectl apply -f 09-frontend-service.yaml
-
-echo "🚀 Deploying Frontend..."
 kubectl apply -f 10-frontend-deployment.yaml
-
-echo "🌐 Deploying Ingress..."
 kubectl apply -f 11-ingress.yaml
 
-echo "✅ Deployment complete!"
-echo ""
-echo "📊 Checking deployment status..."
+echo "Deployment complete."
 kubectl get all -n fit-aaj
-
-echo ""
-echo "🔍 To view logs:"
-echo "  Backend:  kubectl logs -f deployment/backend -n fit-aaj"
-echo "  Frontend: kubectl logs -f deployment/frontend -n fit-aaj"
-echo "  MySQL:    kubectl logs -f statefulset/mysql -n fit-aaj"
-echo ""
-echo "🔗 To access via port-forward:"
-echo "  Frontend: kubectl port-forward svc/frontend 3000:80 -n fit-aaj"
-echo "  Backend:  kubectl port-forward svc/backend 8080:8080 -n fit-aaj"
-

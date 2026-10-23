@@ -1,0 +1,72 @@
+:root {
+  --bg-color: #fbf8f1;
+  --card-color: #ffffff;
+  --accent-color: #174b47;
+  --text-color: #173f3b;
+  --muted-text: #71817c;
+  --coral-color: #e97861;
+  --border-radius: 12px;
+  --transition: 0.3s ease;
+}
+
+.route-loading {
+  min-height: 55vh;
+  display: grid;
+  place-items: center;
+  color: #c85d4b;
+  font-weight: 700;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+}
+
+/* Global button style */
+button {
+  background: var(--accent-color);
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition);
+}
+
+button:hover {
+  background: #0f3c39;
+  transform: translateY(-2px);
+}
+
+/* Global input style */
+input {
+  padding: 10px;
+  border: 1px solid #e4e6df;
+  border-radius: var(--border-radius);
+  background: #fffdfa;
+  color: var(--text-color);
+  outline: none;
+  margin: 5px 0;
+  width: 100%;
+}
+
+input:focus {
+  border-color: var(--accent-color);
+}
+
+/* Global card style */
+.card {
+  background: var(--card-color);
+  padding: 20px;
+  border-radius: var(--border-radius);
+  box-shadow: 0 2px 8px rgba(23, 63, 59, 0.08);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 16px rgba(23, 63, 59, 0.12);
+}

@@ -33,21 +33,20 @@
         state: present
       when: namespace_check.resources | length == 0
 
-    - name: Create MySQL secret
+    - name: Create MongoDB secret
       kubernetes.core.k8s:
         state: present
         definition:
           apiVersion: v1
           kind: Secret
           metadata:
-            name: mysql-secret
+            name: mongodb-secret
             namespace: "{{ k8s_namespace }}"
           type: Opaque
           stringData:
-            mysql-root-password: "{{ mysql_root_password }}"
-            mysql-database: "{{ mysql_database }}"
-            mysql-user: "{{ mysql_user }}"
-            mysql-password: "{{ mysql_password }}"
+            mongodb-root-username: "{{ mongodb_root_username }}"
+            mongodb-root-password: "{{ mongodb_root_password }}"
+            mongodb-database: "{{ mongodb_database }}"
 
     - name: Create backend secret
       kubernetes.core.k8s:
@@ -60,35 +59,34 @@
             namespace: "{{ k8s_namespace }}"
           type: Opaque
           stringData:
-            db-username: "{{ mysql_user }}"
-            db-password: "{{ mysql_password }}"
+            jwt-secret: "{{ jwt_secret }}"
 
-    - name: Create MySQL PVC
+    - name: Create MongoDB PVC
       kubernetes.core.k8s:
         state: present
-        src: "{{ k8s_path }}/03-mysql-pvc.yaml"
+        src: "{{ k8s_path }}/03-mongodb-pvc.yaml"
         namespace: "{{ k8s_namespace }}"
 
-    - name: Create MySQL Service
+    - name: Create MongoDB Service
       kubernetes.core.k8s:
         state: present
-        src: "{{ k8s_path }}/04-mysql-service.yaml"
+        src: "{{ k8s_path }}/04-mongodb-service.yaml"
         namespace: "{{ k8s_namespace }}"
 
-    - name: Create MySQL StatefulSet
+    - name: Create MongoDB StatefulSet
       kubernetes.core.k8s:
         state: present
-        src: "{{ k8s_path }}/05-mysql-statefulset.yaml"
+        src: "{{ k8s_path }}/05-mongodb-statefulset.yaml"
         namespace: "{{ k8s_namespace }}"
 
-    - name: Wait for MySQL pod to be ready
+    - name: Wait for MongoDB pod to be ready
       kubernetes.core.k8s_info:
         kind: Pod
         namespace: "{{ k8s_namespace }}"
         label_selectors:
-          - app=mysql
-      register: mysql_pods
-      until: mysql_pods.resources | selectattr('status.phase', 'equalto', 'Running') | list | length > 0
+          - app=mongodb
+      register: mongodb_pods
+      until: mongodb_pods.resources | selectattr('status.phase', 'equalto', 'Running') | list | length > 0
       retries: 30
       delay: 10
       when: wait_for_pods
@@ -103,8 +101,6 @@
             name: backend-config
             namespace: "{{ k8s_namespace }}"
           data:
-            SPRING_PROFILES_ACTIVE: "docker"
-            DB_URL: "jdbc:mysql://mysql:3306/{{ mysql_database }}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
             PORT: "{{ backend_port | string }}"
             CORS_ORIGIN: "{{ cors_origin }}"
 
@@ -133,6 +129,16 @@
         src: "{{ k8s_path }}/10-frontend-deployment.yaml"
         namespace: "{{ k8s_namespace }}"
         kubeconfig: "{{ kubeconfig_path | default(omit) }}"
+
+    - name: Set backend and frontend registry images
+      command: >-
+        kubectl set image deployment/{{ item.name }}
+        {{ item.container }}={{ item.image }}:{{ image_tag }}
+        -n {{ k8s_namespace }}
+      loop:
+        - { name: backend, container: backend, image: "{{ backend_image_name }}" }
+        - { name: frontend, container: frontend, image: "{{ frontend_image_name }}" }
+      changed_when: true
 
     - name: Create Ingress
       kubernetes.core.k8s:
@@ -173,4 +179,3 @@
     - name: Show deployment status
       debug:
         msg: "{{ k8s_status.stdout_lines }}"
-

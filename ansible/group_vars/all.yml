@@ -3,7 +3,7 @@
 # Docker Hub Configuration
 docker_hub_username: "bobby810"
 docker_hub_registry: "docker.io"
-backend_image_name: "{{ docker_hub_username }}/fit-aaj-backend"
+backend_image_name: "{{ docker_hub_username }}/fit-aaj-api"
 frontend_image_name: "{{ docker_hub_username }}/fit-aaj-frontend"
 image_tag: "latest"
 
@@ -16,11 +16,11 @@ app_name: "fit-aaj"
 backend_replicas: 2
 frontend_replicas: 2
 
-# Database Configuration
-mysql_root_password: "Marvel@3000"
-mysql_database: "fitaaj"
-mysql_user: "fitaaj_user"
-mysql_password: "fitaaj_password"
+# MongoDB credentials must be provided through Ansible Vault for real deployments.
+mongodb_root_username: "fitaaj_admin"
+mongodb_root_password: "{{ vault_mongodb_root_password }}"
+mongodb_database: "fitaaj"
+jwt_secret: "{{ vault_jwt_secret }}"
 
 # Backend Configuration
 backend_port: 8080
@@ -28,7 +28,6 @@ cors_origin: "http://localhost"
 
 # Paths
 project_root: "{{ playbook_dir }}/.."
-backend_path: "{{ project_root }}/fit-aaj-backend"
+backend_path: "{{ project_root }}/api"
 frontend_path: "{{ project_root }}/fit-aaj-frontend"
 k8s_path: "{{ project_root }}/k8s"
-

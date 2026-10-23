@@ -8,14 +8,14 @@ param(
 
 Write-Host "📝 Updating Kubernetes deployment files with Docker Hub images..." -ForegroundColor Green
 
-$backendImage = "${DockerHubUsername}/fit-aaj-backend:latest"
+$backendImage = "${DockerHubUsername}/fit-aaj-api:latest"
 $frontendImage = "${DockerHubUsername}/fit-aaj-frontend:latest"
 
 # Update backend deployment
 Write-Host "`n🔄 Updating backend deployment..." -ForegroundColor Yellow
 $backendFile = "k8s\08-backend-deployment.yaml"
 $backendContent = Get-Content $backendFile -Raw
-$backendContent = $backendContent -replace 'image: fit-aaj-backend:latest', "image: $backendImage"
+$backendContent = $backendContent -replace 'image: \S+/fit-aaj-api:latest|image: fit-aaj-api:latest', "image: $backendImage"
 Set-Content -Path $backendFile -Value $backendContent -NoNewline
 Write-Host "✅ Updated: $backendFile" -ForegroundColor Green
 Write-Host "   Image: $backendImage" -ForegroundColor Cyan
@@ -34,4 +34,3 @@ Write-Host "`n📋 To apply the changes:" -ForegroundColor Cyan
 Write-Host "   cd k8s" -ForegroundColor White
 Write-Host "   kubectl apply -f 08-backend-deployment.yaml" -ForegroundColor White
 Write-Host "   kubectl apply -f 10-frontend-deployment.yaml" -ForegroundColor White
-

@@ -1,17 +1,16 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: mysql
+  name: mongodb
   namespace: fit-aaj
   labels:
-    app: mysql
+    app: mongodb
 spec:
   type: ClusterIP
   ports:
-    - port: 3306
-      targetPort: 3306
+    - port: 27017
+      targetPort: 27017
       protocol: TCP
-      name: mysql
+      name: mongodb
   selector:
-    app: mysql
-
+    app: mongodb

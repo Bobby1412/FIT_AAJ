@@ -4,8 +4,5 @@ metadata:
   name: backend-config
   namespace: fit-aaj
 data:
-  SPRING_PROFILES_ACTIVE: "docker"
-  DB_URL: "jdbc:mysql://mysql:3306/fitaaj?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
   PORT: "8080"
-  CORS_ORIGIN: "http://localhost"
-
+  CORS_ORIGIN: "http://localhost,http://localhost:3000"

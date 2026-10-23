@@ -5,14 +5,12 @@ namespace: fit-aaj
 
 resources:
   - 01-namespace.yaml
-  - 02-secrets.yaml
-  - 03-mysql-pvc.yaml
-  - 04-mysql-service.yaml
-  - 05-mysql-statefulset.yaml
+  - 03-mongodb-pvc.yaml
+  - 04-mongodb-service.yaml
+  - 05-mongodb-statefulset.yaml
   - 06-backend-configmap.yaml
   - 07-backend-service.yaml
   - 08-backend-deployment.yaml
   - 09-frontend-service.yaml
   - 10-frontend-deployment.yaml
   - 11-ingress.yaml
-

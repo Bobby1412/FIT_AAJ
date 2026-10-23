@@ -19,7 +19,7 @@
     - name: Tag backend image for Docker Hub
       command: >
         docker tag {{ backend_image_name }}:{{ image_tag }}
-        {{ docker_hub_username }}/fit-aaj-backend:{{ image_tag }}
+        {{ docker_hub_username }}/fit-aaj-api:{{ image_tag }}
       when: "'Username' in docker_info.stdout"
       tags:
         - push
@@ -36,7 +36,7 @@
 
     - name: Push backend image to Docker Hub
       command: >
-        docker push {{ docker_hub_username }}/fit-aaj-backend:{{ image_tag }}
+        docker push {{ docker_hub_username }}/fit-aaj-api:{{ image_tag }}
       when: "'Username' in docker_info.stdout"
       tags:
         - push
@@ -53,8 +53,7 @@
     - name: Display pushed images
       debug:
         msg:
-          - "Backend: https://hub.docker.com/r/{{ docker_hub_username }}/fit-aaj-backend"
+          - "Backend: https://hub.docker.com/r/{{ docker_hub_username }}/fit-aaj-api"
           - "Frontend: https://hub.docker.com/r/{{ docker_hub_username }}/fit-aaj-frontend"
       tags:
         - push
-

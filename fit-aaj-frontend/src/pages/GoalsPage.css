@@ -1,0 +1,125 @@
+/* GoalsPage.css */
+.goals-page {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 20px;
+  background: #1a1a1a;
+  color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+.goals-page h2 {
+  margin-bottom: 20px;
+  font-size: 1.8rem;
+  color: #00e6e6;
+}
+
+/* Back link */
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #00e6e6;
+  text-decoration: none;
+  font-weight: bold;
+}
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* Form */
+.goal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.goal-form input {
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  font-size: 1rem;
+}
+
+.goal-form button {
+  background: #00e6e6;
+  color: #000;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+.goal-form button:hover {
+  background: #00cccc;
+}
+
+/* Goal list */
+.goal-list {
+  list-style: none;
+  padding: 0;
+}
+
+.goal-list li {
+  background: #262626;
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.goal-list li.completed {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+.goal-list li > div {
+  display: flex;
+  gap: 8px;
+}
+
+.goal-list button {
+  background: #00e6e6;
+  color: #000;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+.goal-list button:hover {
+  background: #00cccc;
+}
+
+.goal-list button:last-child {
+  background: transparent;
+  color: #ff4d4d;
+  font-size: 1.2rem;
+  padding: 0;
+}
+
+.goal-list button:last-child:hover {
+  color: #ff1a1a;
+}
+
+/* Status message */
+.status-message {
+  margin: 15px 0;
+  padding: 10px;
+  border-radius: 6px;
+  background: #00e6e6;
+  color: #000;
+  font-weight: bold;
+}
+
+.goal-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

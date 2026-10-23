@@ -1,0 +1,207 @@
+.tracker-page {
+  --tracker-ink: #173f3b;
+  --tracker-muted: #71817c;
+  --tracker-coral: #e97861;
+  --tracker-coral-dark: #c85d4b;
+  --tracker-teal: #174b47;
+  --tracker-cream: #fffaf3;
+  --tracker-paper: #ffffff;
+  --tracker-line: #e9e8df;
+  --tracker-gold: #e8b95c;
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 34px 0 88px;
+  color: var(--tracker-ink);
+  font-family: inherit;
+}
+
+.tracker-page,
+.tracker-page * { box-sizing: border-box; }
+
+.tracker-page.exercise-page,
+.tracker-page.diet-page,
+.tracker-page.goals-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 34px 0 88px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tracker-ink);
+  text-align: left;
+}
+
+.tracker-page .tracker-heading {
+  min-height: 280px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 34px 58px;
+  border-radius: 28px;
+  background: #f6e9dc;
+}
+
+.tracker-page .tracker-heading > div:first-child { position: relative; z-index: 1; max-width: 580px; }
+.tracker-page .tracker-back { display: inline-flex; gap: 8px; align-items: center; margin-bottom: 25px; color: var(--tracker-teal); font-size: 13px; font-weight: 700; text-decoration: none; }
+.tracker-page .tracker-back:hover { color: var(--tracker-coral-dark); }
+.tracker-page .tracker-eyebrow { display: block; color: var(--tracker-coral-dark); font-size: 10px; font-weight: 800; letter-spacing: .15em; line-height: 1.4; }
+.tracker-page .tracker-eyebrow-icon { display: inline-block; margin-right: 7px; color: var(--tracker-coral); font-size: 14px; }
+.tracker-page .tracker-heading h1 { margin: 10px 0 12px; color: var(--tracker-teal); font-size: clamp(38px, 5vw, 56px); font-weight: 750; letter-spacing: -.055em; line-height: .98; }
+.tracker-page .tracker-heading h1 em { color: var(--tracker-coral-dark); font-family: Georgia, serif; font-weight: 500; }
+.tracker-page .tracker-heading p { max-width: 450px; margin: 0; color: #62746e; font-size: 14px; line-height: 1.7; }
+.tracker-page .tracker-art { position: absolute; inset: 0 0 0 auto; width: 42%; pointer-events: none; }
+.tracker-page .art-spark { position: absolute; color: var(--tracker-coral); font-size: 23px; }
+.tracker-page .art-spark-one { top: 22%; left: 18%; }
+.tracker-page .art-orbit-dot { position: absolute; top: 27%; right: 18%; color: var(--tracker-gold); font-size: 23px; }
+.tracker-page .art-sticker { position: absolute; right: 11%; bottom: 14%; display: flex; width: 112px; height: 112px; flex-direction: column; align-items: center; justify-content: center; border: 5px solid #fffaf3; border-radius: 50%; background: var(--tracker-teal); box-shadow: 0 8px 24px #173f3b22; color: white; transform: rotate(8deg); }
+.tracker-page .art-sticker strong { font-size: 24px; letter-spacing: -.04em; line-height: 1; }
+.tracker-page .art-sticker strong small { font-size: 14px; }
+.tracker-page .art-sticker span { margin-top: 6px; font-size: 7px; font-weight: 800; letter-spacing: .12em; line-height: 1.35; text-align: center; }
+.tracker-page .exercise-art-circle { position: absolute; top: -33px; right: 17%; display: grid; width: 270px; height: 270px; place-items: center; border: 1px solid #e9786140; border-radius: 50%; background: #f0d7c4; }
+.tracker-page .exercise-art-circle::before,.tracker-page .exercise-art-circle::after { position: absolute; inset: 25px; border: 1px solid #e9786140; border-radius: 50%; content: ""; }
+.tracker-page .exercise-art-circle::after { inset: 51px; }
+.tracker-page .exercise-art-circle span { z-index: 1; display: grid; width: 118px; height: 118px; place-items: center; border-radius: 50%; background: var(--tracker-coral); color: white; font-size: 60px; font-weight: 300; transform: rotate(-35deg); }
+.tracker-page .diet-art-plate { position: absolute; top: 3px; right: 19%; display: grid; width: 230px; height: 230px; place-items: center; border: 14px solid #fffaf3; border-radius: 50%; background: #e7c5a7; box-shadow: 0 10px 28px #173f3b12; }
+.tracker-page .diet-art-plate span { z-index: 1; color: var(--tracker-teal); font-size: 91px; }
+.tracker-page .diet-art-plate i,.tracker-page .diet-art-plate b { position: absolute; top: 49px; left: 45px; width: 34px; height: 34px; border-radius: 50%; background: var(--tracker-coral); }
+.tracker-page .diet-art-plate b { top: auto; right: 38px; bottom: 44px; left: auto; width: 22px; height: 22px; background: var(--tracker-gold); }
+.tracker-page .goals-art-sun { position: absolute; top: -27px; right: 18%; display: grid; width: 258px; height: 258px; place-items: center; border: 1px solid #e9786140; border-radius: 50%; background: #f0d7c4; }
+.tracker-page .goals-art-sun::before { position: absolute; inset: 23px; border: 1px solid #e9786140; border-radius: 50%; content: ""; }
+.tracker-page .goals-art-sun span { z-index: 1; display: grid; width: 128px; height: 128px; place-items: center; border-radius: 50%; background: var(--tracker-gold); color: var(--tracker-teal); font-size: 73px; }
+
+.tracker-page .tracker-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px 0; }
+.tracker-page .tracker-stats article { position: relative; display: flex; min-height: 104px; align-items: center; gap: 14px; padding: 18px 20px; border: 1px solid var(--tracker-line); border-radius: 17px; background: var(--tracker-paper); }
+.tracker-page .tracker-stat-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 14px; font-size: 21px; }
+.tracker-page .coral-icon { background: #fbe9e3; color: var(--tracker-coral-dark); }
+.tracker-page .teal-icon { background: #e5f0eb; color: var(--tracker-teal); }
+.tracker-page .gold-icon { background: #fbf1d9; color: #a17b2d; }
+.tracker-page .tracker-stats article div { display: grid; gap: 5px; }
+.tracker-page .tracker-stats article div > span { color: var(--tracker-muted); font-size: 11px; font-weight: 650; }
+.tracker-page .tracker-stats article strong { color: var(--tracker-teal); font-size: 25px; letter-spacing: -.04em; line-height: 1; }
+.tracker-page .tracker-stats article strong small { color: var(--tracker-muted); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+.tracker-page .stat-footnote { position: absolute; top: 20px; right: 19px; color: #9ba59f; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+.tracker-page .tracker-columns { display: grid; grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr); gap: 20px; align-items: start; }
+.tracker-page .tracker-panel { min-width: 0; padding: 25px; border: 1px solid var(--tracker-line); border-radius: 19px; background: var(--tracker-paper); }
+.tracker-page .tracker-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.tracker-page .tracker-panel-heading h2 { margin: 5px 0 0; color: var(--tracker-teal); font-size: 21px; font-weight: 750; letter-spacing: -.035em; }
+.tracker-page .tracker-panel-heading .tracker-eyebrow { font-size: 9px; }
+.tracker-page .panel-heading-icon { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 12px; background: #fbe9e3; color: var(--tracker-coral-dark); font-size: 21px; }
+.tracker-page .workout-count { flex: 0 0 auto; padding: 7px 9px; border-radius: 20px; background: #f5f3ec; color: #71817c; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
+.tracker-page .panel-copy { margin: 12px 0 21px; color: var(--tracker-muted); font-size: 12px; line-height: 1.6; }
+.tracker-page .tracker-form { display: grid; gap: 10px; }
+.tracker-page .tracker-form label { margin-top: 4px; color: var(--tracker-ink); font-size: 11px; font-weight: 700; }
+.tracker-page .tracker-form input { width: 100%; min-width: 0; height: 45px; padding: 0 13px; border: 1px solid #e4e6df; border-radius: 10px; outline: none; background: #fffdfa; color: var(--tracker-ink); font: inherit; font-size: 13px; transition: border-color .18s ease, box-shadow .18s ease; }
+.tracker-page .tracker-form input::placeholder { color: #a5ada7; }
+.tracker-page .tracker-form input:focus { border-color: var(--tracker-teal); box-shadow: 0 0 0 3px #174b4712; }
+.tracker-page .form-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tracker-page .form-pair > div { display: grid; gap: 9px; }
+.tracker-page .input-with-unit { position: relative; }
+.tracker-page .input-with-unit input { padding-right: 48px; }
+.tracker-page .input-with-unit > span { position: absolute; top: 50%; right: 12px; color: #8b9891; font-size: 10px; transform: translateY(-50%); }
+.tracker-page .optional-label { color: #89958f; font-size: 9px; font-weight: 500; }
+.tracker-page .tracker-submit { display: flex; min-height: 46px; align-items: center; justify-content: space-between; margin-top: 10px; padding: 0 15px; border: 0; border-radius: 11px; background: var(--tracker-teal); color: white; cursor: pointer; font: inherit; font-size: 12px; font-weight: 750; transition: background .18s ease, transform .18s ease; }
+.tracker-page .tracker-submit:hover:not(:disabled) { background: #0f3c39; transform: translateY(-1px); }
+.tracker-page .tracker-submit:disabled { cursor: wait; opacity: .68; }
+.tracker-page .tracker-submit span { font-size: 18px; font-weight: 400; }
+.tracker-page .tracker-status { margin: 13px 0 0; padding: 10px 12px; border-radius: 10px; background: #edf4ef; color: var(--tracker-teal); font-size: 11px; line-height: 1.5; }
+.tracker-page .tracker-status.is-error { background: #fff0ec; color: #a94437; }
+.tracker-page .tracker-empty-note { margin: 25px 0; color: var(--tracker-muted); font-size: 12px; }
+.tracker-page .tracker-empty-inline { display: grid; min-height: 240px; align-content: center; justify-items: center; padding: 22px; text-align: center; }
+.tracker-page .tracker-empty-inline > span { display: grid; width: 50px; height: 50px; place-items: center; border-radius: 17px; background: #fbe9e3; color: var(--tracker-coral-dark); font-size: 25px; }
+.tracker-page .tracker-empty-inline h3 { margin: 15px 0 6px; color: var(--tracker-teal); font-size: 15px; }
+.tracker-page .tracker-empty-inline p { max-width: 250px; margin: 0; color: var(--tracker-muted); font-size: 11px; line-height: 1.6; }
+.tracker-page .tracker-entry-list { display: grid; margin: 18px 0 0; padding: 0; list-style: none; }
+.tracker-page .tracker-entry { display: flex; min-width: 0; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #f0f0e9; }
+.tracker-page .tracker-entry:last-child { border-bottom: 0; }
+.tracker-page .entry-icon { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 13px; background: #e5f0eb; color: var(--tracker-teal); font-size: 18px; }
+.tracker-page .entry-main { display: grid; min-width: 0; flex: 1; gap: 5px; }
+.tracker-page .entry-main strong { overflow: hidden; color: var(--tracker-ink); font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.tracker-page .entry-main span { color: var(--tracker-muted); font-size: 10px; }
+.tracker-page .entry-value { flex: 0 0 auto; color: var(--tracker-teal); font-size: 14px; }
+.tracker-page .entry-value small { color: var(--tracker-muted); font-size: 9px; font-weight: 500; }
+.tracker-page .entry-delete { display: grid; width: 29px; height: 29px; flex: 0 0 29px; place-items: center; border: 0; border-radius: 9px; background: transparent; color: #9ba59f; cursor: pointer; font-size: 20px; }
+.tracker-page .entry-delete:hover { background: #fbe9e3; color: var(--tracker-coral-dark); }
+.tracker-page .movement-note,.tracker-page .nourishment-note,.tracker-page .goal-kind-note { display: flex; gap: 10px; align-items: flex-start; margin-top: 17px; padding: 13px; border-radius: 11px; background: #f8f4eb; }
+.tracker-page .movement-note > span,.tracker-page .nourishment-note > span,.tracker-page .goal-kind-note > span { color: var(--tracker-coral-dark); font-size: 15px; }
+.tracker-page .movement-note p,.tracker-page .nourishment-note p,.tracker-page .goal-kind-note p { margin: 0; color: #697872; font-size: 10px; line-height: 1.55; }
+.tracker-page .tracker-empty { padding: 38px; border: 1px solid var(--tracker-line); border-radius: 19px; background: white; text-align: center; }
+.tracker-page .tracker-empty h2 { margin-top: 0; color: var(--tracker-teal); }
+.tracker-page .tracker-empty p { color: var(--tracker-muted); }
+.tracker-page .tracker-empty a { display: inline-flex; margin-top: 12px; padding: 12px 18px; border-radius: 10px; background: var(--tracker-teal); color: white; font-size: 12px; font-weight: 700; text-decoration: none; }
+
+.diet-page .tracker-heading { background: #f2ead5; }
+.diet-page .diet-art-plate { background: #dfd2a9; }
+.diet-page .meal-form-panel { background: #fffefd; }
+.diet-page .meal-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 2px 0 5px; }
+.diet-page .meal-choice { display: grid; min-height: 61px; justify-items: center; align-content: center; gap: 4px; padding: 6px 3px; border: 1px solid #ecebe4; border-radius: 10px; background: #fffdfa; color: #667770; cursor: pointer; font: inherit; font-size: 9px; transition: .18s ease; }
+.diet-page .meal-choice > span { font-size: 15px; }
+.diet-page .meal-choice.selected { border-color: var(--tracker-teal); background: #eaf2ed; color: var(--tracker-teal); box-shadow: inset 0 0 0 1px var(--tracker-teal); }
+.diet-page .meal-gold { color: #a17b2d; }.diet-page .meal-coral { color: var(--tracker-coral-dark); }.diet-page .meal-teal { color: var(--tracker-teal); }.diet-page .meal-lilac { color: #766488; }
+.diet-page .food-entry .meal-gold { background: #fbf1d9; }.diet-page .food-entry .meal-coral { background: #fbe9e3; }.diet-page .food-entry .meal-teal { background: #e5f0eb; }.diet-page .food-entry .meal-lilac { background: #f0eaf4; }
+.diet-page .nourishment-note { background: #f8f2df; }
+
+.goals-page .tracker-heading { background: #f7e8db; }
+.goals-page .goal-progress-stat { display: grid !important; grid-template-columns: 42px 1fr; }
+.goals-page .goal-progress-track { grid-column: 2; height: 5px; overflow: hidden; border-radius: 9px; background: #efeee8; }
+.goals-page .goal-progress-track i { display: block; height: 100%; border-radius: inherit; background: var(--tracker-coral); transition: width .25s ease; }
+.goals-page .goal-list-groups { display: grid; gap: 20px; }
+.goals-page .goal-group > h3 { display: flex; align-items: center; gap: 8px; margin: 21px 0 0; color: #89958f; font-size: 9px; letter-spacing: .13em; }
+.goals-page .goal-group > h3 span { display: grid; min-width: 18px; height: 18px; place-items: center; border-radius: 50%; background: #f5f3ec; color: var(--tracker-teal); font-size: 9px; letter-spacing: 0; }
+.goals-page .goals-entry-list { margin-top: 7px; }
+.goals-page .goal-entry { gap: 11px; }
+.goals-page .goal-check { display: grid; width: 23px; height: 23px; flex: 0 0 23px; place-items: center; padding: 0; border: 1.5px solid #c9d2cb; border-radius: 8px; background: white; color: white; cursor: pointer; font-size: 12px; }
+.goals-page .goal-check:hover { border-color: var(--tracker-coral); }
+.goals-page .goal-check.checked { border-color: var(--tracker-teal); background: var(--tracker-teal); }
+.goals-page .goal-completed .entry-main strong { color: #84918b; text-decoration: line-through; }
+.goals-page .goal-completed .entry-main span { color: #a0aaa3; }
+.goals-page .goal-overdue { color: var(--tracker-coral-dark) !important; }
+.goals-page .completed-goal-group { padding-top: 3px; border-top: 1px solid #f0f0e9; }
+.goals-page .goal-kind-note { margin-top: 22px; }
+
+@media (max-width: 760px) {
+  .tracker-page { width: min(100% - 28px, 560px); padding-top: 18px; }
+  .tracker-page .tracker-heading { min-height: 270px; align-items: flex-start; padding: 26px 24px; }
+  .tracker-page .tracker-heading > div:first-child { max-width: 72%; }
+  .tracker-page .tracker-heading h1 { font-size: clamp(34px, 8vw, 46px); }
+  .tracker-page .tracker-heading p { max-width: 310px; font-size: 12px; }
+  .tracker-page .tracker-art { width: 37%; opacity: .86; }
+  .tracker-page .exercise-art-circle { top: 37px; right: -100px; width: 200px; height: 200px; }
+  .tracker-page .exercise-art-circle span { width: 89px; height: 89px; font-size: 43px; }
+  .tracker-page .diet-art-plate { top: 57px; right: -72px; width: 172px; height: 172px; border-width: 10px; }
+  .tracker-page .diet-art-plate span { font-size: 65px; }
+  .tracker-page .diet-art-plate i { top: 30px; left: 30px; width: 25px; height: 25px; }
+  .tracker-page .diet-art-plate b { right: 24px; bottom: 30px; width: 17px; height: 17px; }
+  .tracker-page .goals-art-sun { top: 43px; right: -84px; width: 190px; height: 190px; }
+  .tracker-page .goals-art-sun span { width: 96px; height: 96px; font-size: 53px; }
+  .tracker-page .art-sticker { right: 6%; bottom: 9%; width: 88px; height: 88px; }
+  .tracker-page .art-sticker strong { font-size: 19px; }
+  .tracker-page .art-sticker span { font-size: 6px; }
+  .tracker-page .tracker-stats { gap: 8px; margin: 13px 0; }
+  .tracker-page .tracker-stats article { min-height: 88px; gap: 8px; padding: 13px 10px; }
+  .tracker-page .tracker-stat-icon { width: 32px; height: 32px; flex-basis: 32px; border-radius: 10px; font-size: 16px; }
+  .tracker-page .tracker-stats article div > span { max-width: 75px; font-size: 9px; }
+  .tracker-page .tracker-stats article strong { font-size: 20px; }
+  .tracker-page .stat-footnote { top: 7px; right: 8px; font-size: 6px; }
+  .tracker-page .tracker-columns { grid-template-columns: 1fr; gap: 13px; }
+}
+
+@media (max-width: 420px) {
+  .tracker-page .tracker-heading { min-height: 266px; padding: 23px 18px; }
+  .tracker-page .tracker-heading > div:first-child { max-width: 78%; }
+  .tracker-page .tracker-heading h1 { font-size: 35px; }
+  .tracker-page .tracker-back { margin-bottom: 22px; font-size: 11px; }
+  .tracker-page .tracker-heading p { max-width: 245px; font-size: 11px; }
+  .tracker-page .tracker-art { width: 32%; opacity: .72; }
+  .tracker-page .tracker-stats article { display: grid; grid-template-columns: 27px 1fr; align-content: center; gap: 5px 7px; padding: 10px 7px; }
+  .tracker-page .tracker-stat-icon { width: 27px; height: 27px; flex-basis: 27px; font-size: 14px; }
+  .tracker-page .tracker-stats article div { gap: 3px; }
+  .tracker-page .tracker-stats article div > span { font-size: 8px; }
+  .tracker-page .tracker-stats article strong { font-size: 18px; }
+  .tracker-page .stat-footnote { display: none; }
+  .tracker-page .tracker-panel { padding: 19px 16px; }
+  .tracker-page .form-pair { gap: 8px; }
+  .diet-page .meal-picker { gap: 4px; }
+  .diet-page .meal-choice { font-size: 8px; }
+}

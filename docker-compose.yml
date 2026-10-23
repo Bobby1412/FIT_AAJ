@@ -1,98 +1,69 @@
-version: '3.8'
-
 services:
-  # MySQL Database
-  mysql:
-    image: mysql:8.0
-    container_name: fit-aaj-mysql
+  mongodb:
+    image: mongo:8.0
     restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: Marvel@3000
-      MYSQL_DATABASE: fitaaj
-      MYSQL_USER: fitaaj_user
-      MYSQL_PASSWORD: fitaaj_password
     ports:
-      - "3307:3306"
+      - "127.0.0.1:27017:27017"
     volumes:
-      - mysql_data:/var/lib/mysql
-      - ./mysql-init:/docker-entrypoint-initdb.d
-    networks:
-      - fit-aaj-network
+      - mongodb_data:/data/db
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      timeout: 20s
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
       retries: 10
 
-  # Spring Boot Backend
   backend:
     build:
-      context: ./fit-aaj-backend
+      context: ./api
       dockerfile: Dockerfile
-    container_name: fit-aaj-backend
     restart: unless-stopped
     environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      - DB_URL=jdbc:mysql://mysql:3306/fitaaj?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-      - DB_USERNAME=fitaaj_user
-      - DB_PASSWORD=fitaaj_password
-      - PORT=8080
-      - CORS_ORIGIN=http://localhost:3000
+      NODE_ENV: production
+      PORT: 8080
+      MONGODB_URI: mongodb://mongodb:27017/fitaaj
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env file}
+      CORS_ORIGIN: http://localhost:3000,http://localhost
     ports:
       - "8081:8080"
     depends_on:
-      mysql:
+      mongodb:
         condition: service_healthy
-    networks:
-      - fit-aaj-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
+      timeout: 5s
+      retries: 3
 
-  # React Frontend
   frontend:
     build:
       context: ./fit-aaj-frontend
       dockerfile: Dockerfile
-    container_name: fit-aaj-frontend
     restart: unless-stopped
     ports:
       - "3000:80"
     depends_on:
-      - backend
-    networks:
-      - fit-aaj-network
+      backend:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost/health"]
       interval: 30s
       timeout: 10s
       retries: 3
 
-  # Nginx Reverse Proxy (Optional - for production)
   nginx:
     image: nginx:alpine
-    container_name: fit-aaj-nginx
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
-      - ./nginx/ssl:/etc/nginx/ssl
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
     depends_on:
       - frontend
       - backend
-    networks:
-      - fit-aaj-network
     profiles:
       - production
 
 volumes:
-  mysql_data:
-    driver: local
-
-networks:
-  fit-aaj-network:
-    driver: bridge
+  mongodb_data:

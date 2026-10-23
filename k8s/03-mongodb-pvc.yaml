@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: mysql-pvc
+  name: mongodb-pvc
   namespace: fit-aaj
 spec:
   accessModes:
@@ -9,4 +9,3 @@ spec:
   resources:
     requests:
       storage: 10Gi
-

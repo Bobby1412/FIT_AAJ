@@ -46,22 +46,22 @@
             name: backend-config
             namespace: "{{ k8s_namespace }}"
 
-    - name: Delete MySQL StatefulSet
+    - name: Delete MongoDB StatefulSet
       kubernetes.core.k8s:
         state: absent
-        src: "{{ k8s_path }}/05-mysql-statefulset.yaml"
+        src: "{{ k8s_path }}/05-mongodb-statefulset.yaml"
         namespace: "{{ k8s_namespace }}"
 
-    - name: Delete MySQL Service
+    - name: Delete MongoDB Service
       kubernetes.core.k8s:
         state: absent
-        src: "{{ k8s_path }}/04-mysql-service.yaml"
+        src: "{{ k8s_path }}/04-mongodb-service.yaml"
         namespace: "{{ k8s_namespace }}"
 
-    - name: Delete MySQL PVC
+    - name: Delete MongoDB PVC
       kubernetes.core.k8s:
         state: absent
-        src: "{{ k8s_path }}/03-mysql-pvc.yaml"
+        src: "{{ k8s_path }}/03-mongodb-pvc.yaml"
         namespace: "{{ k8s_namespace }}"
 
     - name: Delete Secrets
@@ -74,7 +74,7 @@
             name: "{{ item }}"
             namespace: "{{ k8s_namespace }}"
       loop:
-        - mysql-secret
+        - mongodb-secret
         - backend-secret
 
     - name: Delete namespace (optional - uncomment to delete everything)
@@ -89,4 +89,3 @@
     - name: Display cleanup status
       debug:
         msg: "Cleanup completed. Namespace '{{ k8s_namespace }}' resources removed."
-

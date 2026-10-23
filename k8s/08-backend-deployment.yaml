@@ -15,32 +15,31 @@ spec:
     spec:
       containers:
       - name: backend
-        image: bobby810/fit-aaj-backend:latest
+        image: bobby810/fit-aaj-api:latest
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
           name: http
         env:
-        - name: SPRING_PROFILES_ACTIVE
+        - name: MONGODB_USER
           valueFrom:
-            configMapKeyRef:
-              name: backend-config
-              key: SPRING_PROFILES_ACTIVE
-        - name: DB_URL
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongodb-root-username
+        - name: MONGODB_PASSWORD
           valueFrom:
-            configMapKeyRef:
-              name: backend-config
-              key: DB_URL
-        - name: DB_USERNAME
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongodb-root-password
+        - name: MONGODB_URI
+          value: "mongodb://$(MONGODB_USER):$(MONGODB_PASSWORD)@mongodb:27017/fitaaj?authSource=admin"
+        - name: JWT_SECRET
           valueFrom:
             secretKeyRef:
               name: backend-secret
-              key: db-username
-        - name: DB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: backend-secret
-              key: db-password
+              key: jwt-secret
+        - name: NODE_ENV
+          value: "production"
         - name: PORT
           valueFrom:
             configMapKeyRef:
@@ -53,26 +52,25 @@ spec:
               key: CORS_ORIGIN
         livenessProbe:
           httpGet:
-            path: /actuator/health
+            path: /health
             port: 8080
-          initialDelaySeconds: 60
+          initialDelaySeconds: 20
           periodSeconds: 10
           timeoutSeconds: 5
           failureThreshold: 3
         readinessProbe:
           httpGet:
-            path: /actuator/health
+            path: /health
             port: 8080
-          initialDelaySeconds: 30
+          initialDelaySeconds: 10
           periodSeconds: 5
           timeoutSeconds: 3
           failureThreshold: 3
         resources:
           requests:
-            memory: "512Mi"
+            memory: "128Mi"
             cpu: "250m"
           limits:
-            memory: "1Gi"
+            memory: "512Mi"
             cpu: "500m"
       restartPolicy: Always
-

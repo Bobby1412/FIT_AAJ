@@ -1,4 +1,8 @@
-# Current Issues Fixed
+# Historical Ansible Notes
+
+> This file documents an earlier Spring/MySQL setup and is retained for historical context.
+> The current application uses the Express API in `../api` with MongoDB. See the repository's
+> current Kubernetes guide for deployment instructions.
 
 ## Issues You Encountered
 
@@ -119,4 +123,3 @@ ansible-playbook -i inventory.yml playbook.yaml
 - `ansible/setup-prerequisites.ps1` - Added root user support
 - `ansible/README.md` - Updated troubleshooting section
 - `ansible/ROOT_USER_SETUP.md` - New guide for root user setup
-

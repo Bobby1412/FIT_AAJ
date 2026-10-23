@@ -19,7 +19,7 @@
               spec:
                 containers:
                   - name: backend
-                    image: "{{ docker_hub_username }}/fit-aaj-backend:{{ image_tag }}"
+                    image: "{{ docker_hub_username }}/fit-aaj-api:{{ image_tag }}"
                     imagePullPolicy: Always
 
     - name: Update frontend deployment image
@@ -62,4 +62,3 @@
         msg:
           - "Backend: {{ backend_rollout.stdout }}"
           - "Frontend: {{ frontend_rollout.stdout }}"
-
